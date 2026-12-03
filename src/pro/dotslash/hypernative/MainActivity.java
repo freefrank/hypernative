@@ -108,9 +108,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        synchronized (rootCache) {
-            rootCache.clear();
-        }
         if (status != null) refreshStatus();
     }
 
@@ -146,33 +143,29 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    /** Hidden secure keys are not readable by normal apps; fall back to root (cached). */
-    private final java.util.Map<String, String> rootCache = new java.util.HashMap<>();
-
     private String secure(String key) {
-        String v = null;
+        // Hidden keys (credential_service*) are unreadable for apps since Android 12; the module's
+        // SettingsProvider hook lets this app read them (active after a reboot). Root is a fallback.
         try {
-            v = Settings.Secure.getString(getContentResolver(), key);
+            String v = Settings.Secure.getString(getContentResolver(), key);
+            if (v != null && !v.isEmpty()) return v;
+        } catch (SecurityException ignored) {
+        }
+        try {
+            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", "settings get secure " + key});
+            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
+            String v = in.readLine();
+            p.waitFor();
+            if (v != null && !v.isEmpty() && !v.equals("null")) return v;
         } catch (Throwable ignored) {
         }
-        if (v != null && !v.isEmpty()) return v;
-        synchronized (rootCache) {
-            if (rootCache.containsKey(key)) return rootCache.get(key);
-            String r = null;
-            try {
-                Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", "settings get secure " + key});
-                java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()));
-                r = in.readLine();
-                p.waitFor();
-                if (r != null && (r.isEmpty() || r.equals("null"))) r = null;
-            } catch (Throwable ignored) {
-            }
-            rootCache.put(key, r);
-            return r;
-        }
+        return UNKNOWN;
     }
 
+    private static final String UNKNOWN = "\u0000unknown";
+
     private String label(String flat) {
+        if (UNKNOWN.equals(flat)) return "无法读取（重启手机后由模块放行）";
         if (flat == null || flat.isEmpty()) return "无";
         String first = flat.split(":")[0];
         ComponentName cn = ComponentName.unflattenFromString(first);
@@ -199,7 +192,8 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 String flat = secure("credential_service_primary");
-                if (flat == null || flat.isEmpty()) flat = secure("autofill_service");
+                if (flat == null || flat.isEmpty() || UNKNOWN.equals(flat)) flat = secure("autofill_service");
+                if (UNKNOWN.equals(flat)) flat = null;
                 ComponentName cn = flat == null ? null : ComponentName.unflattenFromString(flat.split(":")[0]);
                 final Intent launch = cn == null ? null : getPackageManager().getLaunchIntentForPackage(cn.getPackageName());
                 runOnUiThread(new Runnable() {

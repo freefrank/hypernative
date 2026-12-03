@@ -22,7 +22,7 @@ LSPosed / Xposed 模块，让国行 HyperOS 恢复 Android 原生行为：
 
 ## 安装
 
-1. 安装 APK，在 LSPosed 中启用，作用域勾选：**系统框架**、**设置**、**手机管家**、**扫一扫**。
+1. 安装 APK，在 LSPosed 中启用，作用域勾选：**系统框架**、**设置**、**手机管家**、**扫一扫**、**设置存储**（SettingsProvider）。
 2. **重启手机**（文件选择器、凭据选择界面、跨设备 passkey 在 system_server 中生效）。
 3. 如果之前装了 HyperPasskey，请停用它，避免重复 hook。
 
@@ -30,12 +30,13 @@ Vector CLI（root）：
 
 ```sh
 C=/data/adb/lspd/cli
-$C scope set pro.dotslash.hypernative system/0 com.android.settings/0 com.miui.securitycenter/0 com.xiaomi.scanner/0
+$C scope set pro.dotslash.hypernative system/0 com.android.settings/0 com.miui.securitycenter/0 com.xiaomi.scanner/0 com.android.providers.settings/0
 $C modules enable pro.dotslash.hypernative
 ```
 
-模块界面的状态区会读取隐藏的系统设置项（首选 passkey），普通应用无权读取，
-需要在 KernelSU / Magisk 中给 HyperNative 授予 root 才能显示；不授权不影响模块功能。
+模块界面会显示当前的首选 passkey 提供方。这个值（`credential_service_primary`）是隐藏的系统设置项，
+Android 12 起普通应用无权读取；模块在 SettingsProvider 中只对 HyperNative 自己放行这几个键（重启后生效）。
+也可以在 KernelSU / Magisk 中给 HyperNative 授予 root 作为备用。
 
 日志：`adb logcat -s HyperNative`
 
@@ -49,6 +50,7 @@ $C modules enable pro.dotslash.hypernative
 | 设置 | `DefaultCombinedPreferenceController.getCombinedProviderInfos`、`DefaultCombinedPicker.setDefaultKey`、`CredentialManagerPreferenceController$N.onLeftSideClicked` | 调用期间把 `miui.os.Build.IS_INTERNATIONAL_BUILD` 临时设为 true（Unsafe 写静态字段） |
 | 手机管家 | `Settings.Secure.putString` / `putStringForUser` | 丢弃对 `autofill_service`、`credential_service`、`credential_service_primary` 的写入 |
 | 扫一扫 | `MiFiDoBean.getAppPackageName` | 返回空字符串 |
+| 设置存储（system_server） | `SettingsProvider.enforceSettingReadable` | 仅对 HyperNative 放行 `credential_service*` / `autofill_service` 的读取 |
 
 配置通过 LSPosed 的 `xposedsharedprefs`（`XSharedPreferences`）共享给被 hook 的进程。
 

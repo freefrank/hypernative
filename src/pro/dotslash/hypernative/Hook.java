@@ -69,6 +69,8 @@ public class Hook implements IXposedHookLoadPackage {
             hookSecurityCenter(cl, lp.processName);
         } else if ("com.xiaomi.scanner".equals(pkg)) {
             hookScanner(cl);
+        } else if ("com.android.providers.settings".equals(pkg)) {
+            hookSettingsProvider(cl);
         }
     }
 
@@ -272,6 +274,29 @@ public class Hook implements IXposedHookLoadPackage {
         } catch (Throwable t) {
             warn("securitycenter: hook failed", t);
         }
+    }
+
+    // ---------------------------------------------------------------- SettingsProvider (system_server)
+
+    /** Let the module UI read the hidden credential_service* keys to show the current provider. */
+    static void hookSettingsProvider(ClassLoader cl) {
+        Class<?> provider = XposedHelpers.findClassIfExists("com.android.providers.settings.SettingsProvider", cl);
+        if (provider == null) {
+            log("settingsprovider: class not found");
+            return;
+        }
+        int n = XposedBridge.hookAllMethods(provider, "enforceSettingReadable", new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam p) {
+                if (p.args.length < 1 || !PROVIDER_KEYS.contains(String.valueOf(p.args[0]))) return;
+                try {
+                    Object ai = XposedHelpers.callMethod(p.thisObject, "getCallingApplicationInfoOrThrow");
+                    if (SELF.equals(XposedHelpers.getObjectField(ai, "packageName"))) p.setResult(null);
+                } catch (Throwable ignored) {
+                }
+            }
+        }).size();
+        log("settingsprovider: readable hook=" + n);
     }
 
     // ---------------------------------------------------------------- Scanner
