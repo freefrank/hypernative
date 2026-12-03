@@ -25,7 +25,7 @@ $J/java -cp "$R8" com.android.tools.r8.D8 --release --min-api 30 \
 # aapt gets attribute-free placeholders to register the XML resource entries.
 mkdir -p out/res-stub
 cp -r res/. out/res-stub/
-for f in $(cd res && find . -name '*.xml'); do
+for f in $(cd res && find . -name '*.xml' -not -path './values*'); do
     tag=$(grep -o '<[a-z][a-z-]*' "res/$f" | head -1 | tr -d '<')
     echo "<$tag/>" > "out/res-stub/$f"
 done
@@ -34,7 +34,7 @@ mkdir -p out/stub && echo '<manifest package="pro.dotslash.hypernative"/>' > out
 
 $PY -I mkxml.py AndroidManifest.xml out/AndroidManifest.bin out/res.apk
 mkdir -p out/xml
-for f in $(cd res && find . -name '*.xml'); do
+for f in $(cd res && find . -name '*.xml' -not -path './values*'); do
     mkdir -p "out/xml/$(dirname "$f")"
     $PY -I mkxml.py "res/$f" "out/xml/$f" out/res.apk
 done
