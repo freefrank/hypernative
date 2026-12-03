@@ -50,7 +50,7 @@ Android 12 起普通应用无权读取；模块在 SettingsProvider 中只对 Hy
 | 设置 | `DefaultCombinedPreferenceController.getCombinedProviderInfos`、`DefaultCombinedPicker.setDefaultKey`、`CredentialManagerPreferenceController$N.onLeftSideClicked` | 调用期间把 `miui.os.Build.IS_INTERNATIONAL_BUILD` 临时设为 true（Unsafe 写静态字段） |
 | 手机管家 | `Settings.Secure.putString` / `putStringForUser` | 丢弃对 `autofill_service`、`credential_service`、`credential_service_primary` 的写入 |
 | 扫一扫 | `MiFiDoBean.getAppPackageName` | 返回空字符串 |
-| 设置存储（system_server） | `SettingsProvider.enforceSettingReadable` | 仅对 HyperNative 放行 `credential_service*` / `autofill_service` 的读取 |
+| 设置存储（system_server） | `SettingsProvider.call`（`GET_secure`） | 仅对 HyperNative 读取 `credential_service*` / `autofill_service` 时以 system 身份执行（模块界面直接调用 `GET_secure`，绕过 `Settings.Secure` 客户端的隐藏键检查） |
 
 配置通过 LSPosed 的 `xposedsharedprefs`（`XSharedPreferences`）共享给被 hook 的进程。
 

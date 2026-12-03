@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
                 restartApps();
             }
         });
-        text("作用域：系统框架、设置、手机管家、扫一扫。系统框架相关选项需要重启手机。", 13);
+        text("作用域：系统框架、设置、手机管家、扫一扫、设置存储。系统框架相关选项需要重启手机。", 13);
 
         refreshStatus();
     }
@@ -150,6 +150,16 @@ public class MainActivity extends Activity {
             String v = Settings.Secure.getString(getContentResolver(), key);
             if (v != null && !v.isEmpty()) return v;
         } catch (SecurityException ignored) {
+        }
+        try {
+            // Settings.Secure.getString refuses hidden keys client-side before asking the provider,
+            // so call the provider directly; the SettingsProvider hook answers for this app only.
+            Bundle b = getContentResolver().call(Settings.Secure.CONTENT_URI, "GET_secure", key, null);
+            if (b != null) {
+                String v = b.getString("value");
+                return v == null ? "" : v;
+            }
+        } catch (Throwable ignored) {
         }
         try {
             Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", "settings get secure " + key});

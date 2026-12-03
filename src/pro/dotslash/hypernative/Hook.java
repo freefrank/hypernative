@@ -61,7 +61,9 @@ public class Hook implements IXposedHookLoadPackage {
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lp) {
         String pkg = lp.packageName;
         ClassLoader cl = lp.classLoader;
-        if ("android".equals(pkg) && "android".equals(lp.processName)) {
+        boolean systemServer = "android".equals(lp.processName) || "system".equals(lp.processName);
+        if (systemServer) log("system_server: load " + pkg);
+        if ("android".equals(pkg) && systemServer) {
             hookSystemServer(cl);
         } else if ("com.android.settings".equals(pkg)) {
             hookSettings(cl);
@@ -285,15 +287,25 @@ public class Hook implements IXposedHookLoadPackage {
             log("settingsprovider: class not found");
             return;
         }
-        int n = XposedBridge.hookAllMethods(provider, "enforceSettingReadable", new XC_MethodHook() {
+        // enforceSettingReadable is private and gets inlined into its AOT-compiled callers, so hooking
+        // it has no effect. Instead, run HyperNative's own GET_secure calls for these keys as system.
+        int n = XposedBridge.hookAllMethods(provider, "call", new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam p) {
-                if (p.args.length < 1 || !PROVIDER_KEYS.contains(String.valueOf(p.args[0]))) return;
+                if (p.args.length != 3 || !"GET_secure".equals(p.args[0])
+                        || !PROVIDER_KEYS.contains(String.valueOf(p.args[1]))) return;
                 try {
-                    Object ai = XposedHelpers.callMethod(p.thisObject, "getCallingApplicationInfoOrThrow");
-                    if (SELF.equals(XposedHelpers.getObjectField(ai, "packageName"))) p.setResult(null);
+                    if (SELF.equals(XposedHelpers.callMethod(p.thisObject, "getCallingPackage"))) {
+                        p.setObjectExtra("token", android.os.Binder.clearCallingIdentity());
+                    }
                 } catch (Throwable ignored) {
                 }
+            }
+
+            @Override
+            protected void afterHookedMethod(MethodHookParam p) {
+                Object token = p.getObjectExtra("token");
+                if (token != null) android.os.Binder.restoreCallingIdentity((Long) token);
             }
         }).size();
         log("settingsprovider: readable hook=" + n);
