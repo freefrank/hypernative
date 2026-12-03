@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="passwords_short">密码和账号</string>
+    <string name="passwords_long">密码、通行密钥和账号</string>
+</resources>

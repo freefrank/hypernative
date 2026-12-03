@@ -6,8 +6,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
+import android.graphics.drawable.Icon;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.TypedValue;
@@ -65,6 +68,12 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 PasswordsActivity.open(MainActivity.this);
+            }
+        });
+        button("把“密码和账号”添加到桌面", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pinPasswordsShortcut();
             }
         });
         button("打开当前首选密码管理器", new View.OnClickListener() {
@@ -202,6 +211,23 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    private void pinPasswordsShortcut() {
+        ShortcutManager sm = getSystemService(ShortcutManager.class);
+        if (sm == null || !sm.isRequestPinShortcutSupported()) {
+            toast("桌面不支持添加快捷方式，可长按 HyperNative 图标使用");
+            return;
+        }
+        int icon = getResources().getIdentifier("ic_passwords", "mipmap", getPackageName());
+        Intent intent = new Intent(Intent.ACTION_VIEW).setClass(this, PasswordsActivity.class);
+        ShortcutInfo info = new ShortcutInfo.Builder(this, "passwords_pinned")
+                .setShortLabel("密码和账号")
+                .setLongLabel("密码、通行密钥和账号")
+                .setIcon(Icon.createWithResource(this, icon))
+                .setIntent(intent)
+                .build();
+        sm.requestPinShortcut(info, null);
     }
 
     private void testPicker() {

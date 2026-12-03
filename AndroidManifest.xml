@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="pro.dotslash.hypernative"
-    android:versionCode="3"
-    android:versionName="1.2">
+    android:versionCode="4"
+    android:versionName="1.3">
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="30" />
     <queries>
         <intent>
@@ -25,14 +25,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
         <activity android:name="pro.dotslash.hypernative.PasswordsActivity" android:label="密码和账号" android:icon="@mipmap/ic_passwords"
-            android:exported="true" android:excludeFromRecents="true" android:noHistory="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="true" android:excludeFromRecents="true" android:noHistory="true"
+            android:taskAffinity="pro.dotslash.hypernative.passwords" />
     </application>
 </manifest>
