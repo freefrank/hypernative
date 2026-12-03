@@ -45,6 +45,7 @@ jobs:
             echo "XPOSED_JAR=$RUNNER_TEMP/libs/xposed-api.jar"
             echo "ANDROID_JAR=$PLATFORM/android.jar"
             echo "ZIPALIGN=$BT/zipalign"
+            echo "AAPT=$BT/aapt"
             echo "APKSIGNER_JAR=$BT/lib/apksigner.jar"
           } >> "$GITHUB_ENV"
 

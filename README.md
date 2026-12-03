@@ -59,7 +59,12 @@ $C modules enable pro.dotslash.hypernative
 ./build.sh        # 输出 out/hypernative.apk
 ```
 
-依赖路径可用环境变量覆盖（`JAVA_BIN`、`ANDROID_JAR`、`XPOSED_JAR`、`R8_JAR`、`PYTHON`、`ZIPALIGN`、`APKSIGNER_JAR`、`KEYSTORE`、`KS_PASS`），见 `build.sh` 顶部。
+依赖路径可用环境变量覆盖（`JAVA_BIN`、`ANDROID_JAR`、`XPOSED_JAR`、`R8_JAR`、`PYTHON`、`AAPT`、`ZIPALIGN`、`APKSIGNER_JAR`、`KEYSTORE`、`KS_PASS`），见 `build.sh` 顶部。
+
+资源：`aapt` 只用来生成 `resources.arsc`。所有 XML（Manifest、自适应图标）由 `mkxml.py`（pyaxml）编译，
+它会把 `@type/name` 解析成 `resources.arsc` 里的资源 ID 并写成真正的引用。
+
+图标是 `tools/make_icons.py`（Pillow）生成的自适应图标图层，输出到 `res/drawable-nodpi/`。
 
 ## CI / Release
 
