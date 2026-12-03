@@ -22,6 +22,8 @@ LSPosed / Xposed 模块，让国行 HyperOS 恢复 Android 原生行为：
 
 ## 安装
 
+已上架 LSPosed 模块仓库（Vector / LSPosed 管理器的“仓库”页可直接搜索安装）：[modules.lsposed.org/module/pro.dotslash.hypernative](https://modules.lsposed.org/module/pro.dotslash.hypernative)（[GitHub](https://github.com/Xposed-Modules-Repo/pro.dotslash.hypernative)）。也可以从本仓库的 [Releases](https://github.com/freefrank/hypernative/releases) 下载 APK。
+
 1. 安装 APK，在 LSPosed 中启用，作用域勾选：**系统框架**、**设置**、**手机管家**、**扫一扫**、**设置存储**（SettingsProvider）。
 2. **重启手机**（文件选择器、凭据选择界面、跨设备 passkey 在 system_server 中生效）。
 3. 如果之前装了 HyperPasskey，请停用它，避免重复 hook。
