@@ -8,10 +8,10 @@ T=${TERMUX_PREFIX:-/data/data/com.termux/files/usr}       # provides zipalign, a
 ZIPALIGN=${ZIPALIGN:-$T/bin/zipalign}
 AAPT=${AAPT:-$T/bin/aapt}                                 # aapt (v1), only used for resources.arsc
 APKSIGNER_JAR=${APKSIGNER_JAR:-$T/share/java/apksigner.jar}
-ANDROID_JAR=${ANDROID_JAR:-/root/dl-libs/android-30.jar}  # any platform android.jar (API 30 used)
-XPOSED_JAR=${XPOSED_JAR:-/root/dl-libs/xposed-api-82.jar} # de.robv.android.xposed:api:82 (compile only)
-R8=${R8_JAR:-/root/dl-r8/r8-8.5.35.jar}                   # com.android.tools:r8 (for D8)
-PY=${PYTHON:-/root/venv-axml/bin/python}                  # python with `pip install pyaxml lxml`
+ANDROID_JAR=${ANDROID_JAR:-/root/android-dev/libs/android-30.jar}  # any platform android.jar (API 30 used)
+XPOSED_JAR=${XPOSED_JAR:-/root/android-dev/libs/xposed-api-82.jar} # de.robv.android.xposed:api:82 (compile only)
+R8=${R8_JAR:-/root/android-dev/r8/r8-8.5.35.jar}                   # com.android.tools:r8 (for D8)
+PY=${PYTHON:-/root/android-dev/venv/bin/python}                  # python with `pip install pyaxml lxml`
 KEYSTORE=${KEYSTORE:-debug.keystore}                      # generated on first build if missing
 KS_PASS=${KS_PASS:-android}
 
